@@ -2,7 +2,7 @@ use std::sync::{Arc, Mutex};
 
 use multiversx_chain_core::types::ReturnCode;
 use multiversx_chain_vm_executor::{
-    BreakpointValueLegacy, Executor, InstanceState, OpcodeCost, VMHooksEarlyExit, VMHooksLegacy,
+    BreakpointValueLegacy, Executor, InstanceState, OpcodeConfig, VMHooksEarlyExit, VMHooksLegacy,
     VMHooksLegacyAdapter,
 };
 use multiversx_chain_vm_executor_wasmer::new_traits::{
@@ -36,11 +36,9 @@ impl WasmerProdRuntimeRef for RuntimeRefAdapter {
         )))
     }
 
-    fn opcode_cost(&self) -> std::sync::Arc<std::sync::Mutex<OpcodeCost>> {
+    fn opcode_config(&self) -> Arc<Mutex<OpcodeConfig>> {
         let runtime = self.0.upgrade();
-        Arc::new(Mutex::new(
-            runtime.vm_ref.gas_schedule.wasm_opcode_cost.clone(),
-        ))
+        Arc::new(Mutex::new(runtime.vm_ref.get_opcode_config()))
     }
 }
 

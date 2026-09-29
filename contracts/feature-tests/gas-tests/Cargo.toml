@@ -23,5 +23,5 @@ optional = true
 wasmer-prod = ["multiversx-chain-vm-wasmer-prod"]
 wasmer-experimental = ["multiversx-sc-scenario/wasmer-experimental"]
 
-[workspace]
-members = ["."]
+# [workspace]
+# members = ["."]

@@ -1,12 +1,25 @@
 use std::{ops::Deref, sync::Arc};
 
+use multiversx_chain_vm_executor::{OpcodeConfig, OpcodeVersion};
+
 use crate::{builtin_functions::BuiltinFunctionContainer, schedule::GasSchedule};
 
-#[derive(Default)]
 pub struct VMConfig {
     pub builtin_functions: BuiltinFunctionContainer,
+    pub opcode_version: OpcodeVersion,
     pub gas_schedule: GasSchedule,
     pub insert_ghost_accounts: bool,
+}
+
+impl Default for VMConfig {
+    fn default() -> Self {
+        Self {
+            builtin_functions: Default::default(),
+            opcode_version: OpcodeVersion::V1,
+            gas_schedule: Default::default(),
+            insert_ghost_accounts: false,
+        }
+    }
 }
 
 #[derive(Clone, Default)]
@@ -27,6 +40,20 @@ impl VMConfigRef {
         let vm_config =
             Arc::get_mut(&mut self.0).expect("cannot change gas schedule during execution");
         vm_config.gas_schedule = gas_schedule;
+    }
+
+
+    pub fn change_opcode_version(&mut self, opcode_version: OpcodeVersion) {
+        let vm_config =
+            Arc::get_mut(&mut self.0).expect("cannot change opcode version during execution");
+        vm_config.opcode_version = opcode_version;
+    }
+
+    pub fn get_opcode_config(&self) -> OpcodeConfig {
+        OpcodeConfig {
+            opcode_version: self.opcode_version,
+            opcode_cost: self.gas_schedule.wasm_opcode_cost.clone(),
+        }
     }
 
     pub fn set_insert_ghost_accounts(&mut self, insert_ghost_accounts: bool) {

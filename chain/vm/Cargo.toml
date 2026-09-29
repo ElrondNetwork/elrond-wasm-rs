@@ -44,10 +44,14 @@ path = "../core"
 features = ["std"]
 
 [dependencies.multiversx-chain-vm-executor]
-version = "=0.5.1"
+version = "0.5.0"
+git = "https://github.com/multiversx/mx-vm-executor-rs"
+rev = "4e0d2e18aa10f9cb7bb31e58067a2e594a0569a0"
 
 [dependencies.multiversx-chain-vm-executor-wasmer-experimental]
 version = "=0.5.1"
+git = "https://github.com/multiversx/mx-vm-executor-rs"
+rev = "4e0d2e18aa10f9cb7bb31e58067a2e594a0569a0"
 optional = true
 
 [dependencies.multiversx-bls]

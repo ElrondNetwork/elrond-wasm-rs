@@ -1,4 +1,4 @@
-use multiversx_chain_vm_executor::{Executor, OpcodeCost, VMHooks};
+use multiversx_chain_vm_executor::{Executor, OpcodeConfig, VMHooks};
 use multiversx_chain_vm_executor_wasmer_experimental::{
     ExperimentalExecutor, ExperimentalExecutorRuntimeRef, ExperimentalInstanceState,
     ExperimentalVMHooksBuilder,
@@ -22,9 +22,10 @@ impl ExperimentalExecutorRuntimeRef for RuntimeWeakRef {
         Box::new(ExperimentalTxContextVMHooksBuilder::new(tx_context_ref))
     }
 
-    fn opcode_cost(&self) -> Arc<OpcodeCost> {
+    fn opcode_config(&self) -> Arc<OpcodeConfig> {
         let runtime = self.upgrade();
-        Arc::new(runtime.vm_ref.gas_schedule.wasm_opcode_cost.clone())
+        let opcode_config = runtime.vm_ref.get_opcode_config();
+        Arc::new(opcode_config)
     }
 }
 
@@ -41,11 +42,13 @@ impl ExperimentalTxContextVMHooksBuilder {
 }
 
 impl ExperimentalVMHooksBuilder for ExperimentalTxContextVMHooksBuilder {
-    fn create_vm_hooks<'vhb, 'is>(
-        &'vhb self,
-        instance_state_ref: &'is mut ExperimentalInstanceState,
-    ) -> Box<dyn VMHooks + 'is> {
+    fn with_vm_hooks(
+        &self,
+        instance_state_ref: &mut ExperimentalInstanceState,
+        f: &mut dyn FnMut(&mut dyn VMHooks),
+    ) {
         let vh_context = TxVMHooksContext::new(self.tx_context_ref.clone(), instance_state_ref);
-        Box::new(VMHooksDispatcher::new(vh_context))
+        let mut dispatcher = VMHooksDispatcher::new(vh_context);
+        f(&mut dispatcher);
     }
 }

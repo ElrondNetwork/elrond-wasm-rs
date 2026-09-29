@@ -55,6 +55,8 @@ path = "../../sdk/scenario-format"
 
 [dependencies.multiversx-chain-vm-executor]
 version = "=0.5.1"
+git = "https://github.com/multiversx/mx-vm-executor-rs"
+rev = "4e0d2e18aa10f9cb7bb31e58067a2e594a0569a0"
 
 [dependencies.multiversx-chain-vm]
 version = "=0.23.1"
