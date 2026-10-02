@@ -56,6 +56,14 @@ impl InstanceState for ContractDebugInstanceState {
         Ok(())
     }
 
+    fn memory_length(&self) -> Result<u64, ExecutorError> {
+        panic!("ContractDebugInstanceState memory_length not yet supported")
+    }
+
+    fn memory_grow(&mut self, _by_num_pages: u32) -> Result<u32, ExecutorError> {
+        panic!("ContractDebugInstanceState memory_grow not yet supported")
+    }
+
     fn memory_load_to_slice(&self, mem_ptr: MemPtr, dest: &mut [u8]) -> Result<(), ExecutorError> {
         let data = unsafe { Self::main_memory_load(mem_ptr, dest.len() as MemLength) };
         dest.copy_from_slice(data);

@@ -58,6 +58,17 @@ impl InstanceState for WasmerProdInstanceStateAdapter {
         self.0.set_points_used(points)
     }
 
+    fn memory_length(&self) -> Result<u64, multiversx_chain_vm_executor::ExecutorError> {
+        self.0.memory_length()
+    }
+
+    fn memory_grow(
+        &mut self,
+        by_num_pages: u32,
+    ) -> Result<u32, multiversx_chain_vm_executor::ExecutorError> {
+        self.0.memory_grow(by_num_pages)
+    }
+
     fn memory_load_to_slice(
         &self,
         mem_ptr: multiversx_chain_vm_executor::MemPtr,
@@ -87,10 +98,13 @@ impl InstanceStateSetEarlyExit for WasmerProdInstanceStateAdapter {
     fn set_early_exit(&self, early_exit: VMHooksEarlyExit) {
         // This ensures that the execution will halt after the current instruction.
         self.0
-            .set_breakpoint_value_legacy(early_exit_to_breakpoint_value(&early_exit));
+            .set_breakpoint_value_legacy(early_exit_to_breakpoint_value(&early_exit))
+            .expect("set_breakpoint_value_legacy error");
 
         // This is passed to the error handler at the end of the executor execution.
-        self.0.set_early_exit(early_exit);
+        self.0
+            .set_early_exit(early_exit)
+            .expect("set_early_exit error");
     }
 }
 

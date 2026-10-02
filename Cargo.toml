@@ -220,4 +220,4 @@ members = [
 # opcode-version APIs, so redirect the crates.io copy here too, otherwise cargo
 # ends up with two incompatible instances of the crate in the dependency graph.
 [patch.crates-io]
-multiversx-chain-vm-executor = { git = "https://github.com/multiversx/mx-vm-executor-rs", rev = "4e0d2e18aa10f9cb7bb31e58067a2e594a0569a0" }
+multiversx-chain-vm-executor = { git = "https://github.com/multiversx/mx-vm-executor-rs", rev = "d5b894dff044074453c2e1dc9261c35b39a638ab" }

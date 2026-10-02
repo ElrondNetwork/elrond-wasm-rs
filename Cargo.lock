@@ -3338,7 +3338,7 @@ dependencies = [
 [[package]]
 name = "multiversx-chain-vm-executor"
 version = "0.5.1"
-source = "git+https://github.com/multiversx/mx-vm-executor-rs?rev=4e0d2e18aa10f9cb7bb31e58067a2e594a0569a0#4e0d2e18aa10f9cb7bb31e58067a2e594a0569a0"
+source = "git+https://github.com/multiversx/mx-vm-executor-rs?rev=d5b894dff044074453c2e1dc9261c35b39a638ab#d5b894dff044074453c2e1dc9261c35b39a638ab"
 dependencies = [
  "serde",
 ]
@@ -3346,11 +3346,12 @@ dependencies = [
 [[package]]
 name = "multiversx-chain-vm-executor-wasmer"
 version = "0.5.1"
-source = "git+https://github.com/multiversx/mx-vm-executor-rs?rev=4e0d2e18aa10f9cb7bb31e58067a2e594a0569a0#4e0d2e18aa10f9cb7bb31e58067a2e594a0569a0"
+source = "git+https://github.com/multiversx/mx-vm-executor-rs?rev=d5b894dff044074453c2e1dc9261c35b39a638ab#d5b894dff044074453c2e1dc9261c35b39a638ab"
 dependencies = [
  "log",
  "loupe",
  "multiversx-chain-vm-executor",
+ "rc-new-cyclic-fallible",
  "thiserror 2.0.18",
  "wasmer 2.2.1",
  "wasmer-types 2.2.1",
@@ -3360,7 +3361,7 @@ dependencies = [
 [[package]]
 name = "multiversx-chain-vm-executor-wasmer-experimental"
 version = "0.5.1"
-source = "git+https://github.com/multiversx/mx-vm-executor-rs?rev=4e0d2e18aa10f9cb7bb31e58067a2e594a0569a0#4e0d2e18aa10f9cb7bb31e58067a2e594a0569a0"
+source = "git+https://github.com/multiversx/mx-vm-executor-rs?rev=d5b894dff044074453c2e1dc9261c35b39a638ab#d5b894dff044074453c2e1dc9261c35b39a638ab"
 dependencies = [
  "log",
  "loupe",
@@ -4516,9 +4517,9 @@ dependencies = [
 
 [[package]]
 name = "rc-new-cyclic-fallible"
-version = "1.0.0"
+version = "1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0d828df698373f5d00cba2ddaf2b707cdf148ede97c1ce1b3dbcb99a8c00a5ec"
+checksum = "75db23e72f2ae3197dbb5b4b81d7539c309b1ed8dc5f370b08385692229d0eb7"
 
 [[package]]
 name = "recursive-caller"

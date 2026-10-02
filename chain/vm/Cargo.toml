@@ -46,12 +46,12 @@ features = ["std"]
 [dependencies.multiversx-chain-vm-executor]
 version = "0.5.0"
 git = "https://github.com/multiversx/mx-vm-executor-rs"
-rev = "4e0d2e18aa10f9cb7bb31e58067a2e594a0569a0"
+rev = "d5b894dff044074453c2e1dc9261c35b39a638ab"
 
 [dependencies.multiversx-chain-vm-executor-wasmer-experimental]
 version = "=0.5.1"
 git = "https://github.com/multiversx/mx-vm-executor-rs"
-rev = "4e0d2e18aa10f9cb7bb31e58067a2e594a0569a0"
+rev = "d5b894dff044074453c2e1dc9261c35b39a638ab"
 optional = true
 
 [dependencies.multiversx-bls]

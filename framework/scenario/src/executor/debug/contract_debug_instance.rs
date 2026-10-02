@@ -131,6 +131,10 @@ impl Instance for ContractDebugInstance {
         panic!("ContractDebugInstance get_exported_function_names not yet supported")
     }
 
+    fn get_imported_function_names(&self) -> Vec<String> {
+        panic!("ContractDebugInstance get_imported_function_names not yet supported")
+    }
+
     fn get_points_used(&mut self) -> Result<u64, ExecutorError> {
         Ok(0)
     }
