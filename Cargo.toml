@@ -213,11 +213,20 @@ members = [
   "contracts/feature-tests/gas-tests", ## uncomment for easier development
 ]
 
-# multiversx-chain-vm-executor-wasmer (pulled in by chain/wasmer-prod) depends on
-# multiversx-chain-vm-executor via crates.io by design (its own Cargo.toml cannot
-# point at a git rev without breaking other external consumers). We pin the rest
-# of the workspace to a git rev of multiversx-chain-vm-executor for unreleased
-# opcode-version APIs, so redirect the crates.io copy here too, otherwise cargo
-# ends up with two incompatible instances of the crate in the dependency graph.
+# The executor crates are redirected to a local checkout while the second trait set
+# and the caching work are in flight, so that a trait change and its consumer can be
+# compiled together without a push-and-bump round trip. Two patch tables are needed:
+# the crates in this workspace reach the executor by git rev, while
+# multiversx-chain-vm-executor-wasmer (pulled in by chain/wasmer-prod) reaches
+# multiversx-chain-vm-executor via crates.io by design, since its own Cargo.toml
+# cannot point at a git rev without breaking other external consumers. Patching only
+# one table leaves cargo with two incompatible instances of the crate in the graph.
+#
+# Before publishing: drop both tables and move the `rev =` pins to the pushed commit.
 [patch.crates-io]
-multiversx-chain-vm-executor = { git = "https://github.com/multiversx/mx-vm-executor-rs", rev = "d5b894dff044074453c2e1dc9261c35b39a638ab" }
+multiversx-chain-vm-executor = { path = "/Users/andreim/multiversx/chain/mx-vm-executor-rs/vm-executor" }
+
+[patch."https://github.com/multiversx/mx-vm-executor-rs"]
+multiversx-chain-vm-executor = { path = "/Users/andreim/multiversx/chain/mx-vm-executor-rs/vm-executor" }
+multiversx-chain-vm-executor-wasmer = { path = "/Users/andreim/multiversx/chain/mx-vm-executor-rs/vm-executor-wasmer" }
+multiversx-chain-vm-executor-wasmer-experimental = { path = "/Users/andreim/multiversx/chain/mx-vm-executor-rs/vm-executor-experimental" }

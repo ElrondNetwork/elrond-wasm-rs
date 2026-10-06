@@ -2519,24 +2519,4 @@ impl<C: VMHooksContext> VMHooks for VMHooksDispatcher<C> {
             .verify_bls_aggregated_signature(key_handle, message_handle, sig_handle)?;
         Ok(0)
     }
-
-    fn activate_unsafe_mode(&mut self) -> Result<(), VMHooksEarlyExit> {
-        panic!("Unavailable: activate_unsafe_mode")
-    }
-
-    fn deactivate_unsafe_mode(&mut self) -> Result<(), VMHooksEarlyExit> {
-        panic!("Unavailable: deactivate_unsafe_mode")
-    }
-
-    fn managed_get_num_errors(&mut self) -> Result<i32, VMHooksEarlyExit> {
-        panic!("Unavailable: managed_get_num_errors")
-    }
-
-    fn managed_get_error_with_index(&mut self, _: i32, _: i32) -> Result<(), VMHooksEarlyExit> {
-        panic!("Unavailable: managed_get_error_with_index")
-    }
-
-    fn managed_get_last_error(&mut self, _: i32) -> Result<(), VMHooksEarlyExit> {
-        panic!("Unavailable: managed_get_last_error")
-    }
 }
