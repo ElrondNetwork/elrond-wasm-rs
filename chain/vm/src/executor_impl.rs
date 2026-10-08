@@ -1,3 +1,5 @@
+mod vm_executor_runtime;
+
 #[cfg(feature = "wasmer-experimental")]
 mod we_executor;
 #[cfg(feature = "wasmer-experimental")]
