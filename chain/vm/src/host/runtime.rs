@@ -53,11 +53,7 @@ impl Runtime {
 
     /// Makes `tx_context_ref` the current execution until the returned guard is dropped.
     fn enter_executor_context(&self, tx_context_ref: TxContextRef) -> ExecutorContextGuard<'_> {
-        let previous = self
-            .context_cell
-            .write()
-            .unwrap()
-            .replace(tx_context_ref);
+        let previous = self.context_cell.write().unwrap().replace(tx_context_ref);
 
         ExecutorContextGuard {
             runtime: self,

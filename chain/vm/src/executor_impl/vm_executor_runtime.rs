@@ -1,7 +1,4 @@
-use multiversx_chain_core::types::ReturnCode;
-use multiversx_chain_vm_executor::{
-    BreakpointValueLegacy, ExecutorRuntime, InstanceState, VMHooks, VMHooksEarlyExit,
-};
+use multiversx_chain_vm_executor::{ExecutorRuntime, InstanceState, VMHooks};
 
 use crate::host::{
     runtime::RuntimeWeakRef,
@@ -28,16 +25,5 @@ impl ExecutorRuntime for RuntimeWeakRef {
         let vh_context = TxVMHooksContext::new(tx_context_ref, instance_state);
         let mut dispatcher = VMHooksDispatcher::new(vh_context);
         f(&mut dispatcher);
-    }
-
-    /// Only Wasmer 2.2 asks: its hooks have no way to return an early exit, so the executor
-    /// halts the instance through the breakpoint global instead. The codes are this VM's own
-    /// `ReturnCode`s, which is why the executor cannot map them itself.
-    fn early_exit_breakpoint(&self, early_exit: &VMHooksEarlyExit) -> BreakpointValueLegacy {
-        match ReturnCode::from_u64(early_exit.code) {
-            Some(ReturnCode::OutOfGas) => BreakpointValueLegacy::OutOfGas,
-            Some(ReturnCode::UserError) => BreakpointValueLegacy::SignalError,
-            _ => BreakpointValueLegacy::ExecutionFailed,
-        }
     }
 }
