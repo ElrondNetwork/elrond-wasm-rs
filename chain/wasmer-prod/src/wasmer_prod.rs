@@ -1,8 +1,6 @@
-use std::sync::{Arc, Mutex};
-
 use multiversx_chain_core::types::ReturnCode;
 use multiversx_chain_vm_executor::{
-    BreakpointValueLegacy, Executor, InstanceState, OpcodeConfig, VMHooksEarlyExit, VMHooksLegacy,
+    BreakpointValueLegacy, Executor, InstanceState, VMHooksEarlyExit, VMHooksLegacy,
     VMHooksLegacyAdapter,
 };
 use multiversx_chain_vm_executor_wasmer::new_traits::{
@@ -34,11 +32,6 @@ impl WasmerProdRuntimeRef for RuntimeRefAdapter {
         Box::new(VMHooksLegacyAdapter::new(VMHooksDispatcher::new(
             vh_handler,
         )))
-    }
-
-    fn opcode_config(&self) -> Arc<Mutex<OpcodeConfig>> {
-        let runtime = self.0.upgrade();
-        Arc::new(Mutex::new(runtime.vm_ref.get_opcode_config()))
     }
 }
 
