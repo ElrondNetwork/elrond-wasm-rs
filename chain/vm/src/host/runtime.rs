@@ -9,7 +9,7 @@ use std::{
     sync::{Arc, RwLock, Weak},
 };
 
-use multiversx_chain_vm_executor::{CompilationOptions, Executor};
+use multiversx_chain_vm_executor::Executor;
 
 use crate::{
     blockchain::VMConfigRef,
@@ -148,14 +148,11 @@ impl RuntimeRef {
 
         let context_guard = self.enter_executor_context(tx_context_ref.clone());
 
-        let compilation_options = CompilationOptions {
-            opcode_config: Arc::new(self.vm_ref.get_opcode_config()),
-            ..Default::default()
-        };
+        let instance_config = Arc::new(self.vm_ref.get_instance_config());
 
         let mut instance = self
             .executor
-            .new_instance(contract_code.as_slice(), &compilation_options)
+            .new_instance(contract_code.as_slice(), instance_config)
             .expect("error instantiating executor instance");
 
         call_lambda.call(RuntimeInstanceCall {

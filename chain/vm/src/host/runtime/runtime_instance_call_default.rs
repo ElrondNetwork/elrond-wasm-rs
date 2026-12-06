@@ -1,5 +1,7 @@
 use multiversx_chain_core::types::ReturnCode;
-use multiversx_chain_vm_executor::{BreakpointValue, InstanceCallResult, VMHooksEarlyExit};
+use multiversx_chain_vm_executor::{
+    BreakpointValue, CallOptions, InstanceCallResult, VMHooksEarlyExit,
+};
 
 use crate::{
     host::{
@@ -32,9 +34,10 @@ fn default_instance_call(instance_call: RuntimeInstanceCall<'_>) {
         return;
     }
 
-    let result = instance_call
-        .instance
-        .call(instance_call.func_name, instance_call.gas_limit);
+    let result = instance_call.instance.call(
+        instance_call.func_name,
+        &CallOptions::new(instance_call.gas_limit),
+    );
     let mut tx_result_ref = instance_call.tx_context_ref.result_lock();
     if let Some(error_tx_result) = instance_call_error_result(result) {
         tx_result_ref.merge_error(error_tx_result);
@@ -69,6 +72,12 @@ fn instance_call_error_result(call_result: InstanceCallResult) -> Option<TxResul
         )),
         InstanceCallResult::Breakpoint(BreakpointValue::MemoryLimit) => {
             Some(TxResult::from_vm_error("memory limit".to_string()))
+        }
+        InstanceCallResult::Breakpoint(BreakpointValue::StackLimit) => {
+            Some(TxResult::from_vm_error("stack limit".to_string()))
+        }
+        InstanceCallResult::Interrupted => {
+            Some(TxResult::from_vm_error("execution interrupted".to_string()))
         }
     }
 }

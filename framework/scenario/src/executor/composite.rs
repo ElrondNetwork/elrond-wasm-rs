@@ -1,8 +1,8 @@
 use multiversx_chain_vm_executor::{
-    CompilationOptions, Executor, ExecutorError, Instance, MissingWasmError,
+    Executor, ExecutorError, Instance, InstanceConfig, MissingWasmError,
 };
 use simple_error::SimpleError;
-use std::fmt;
+use std::{fmt, sync::Arc};
 
 use crate::executor::debug::ContractDebugExecutorNotRegisteredError;
 
@@ -29,10 +29,10 @@ impl Executor for CompositeExecutor {
     fn new_instance(
         &self,
         wasm_bytes: &[u8],
-        compilation_options: &CompilationOptions,
+        instance_config: Arc<InstanceConfig>,
     ) -> Result<Box<dyn Instance>, ExecutorError> {
         for executor in &self.executors {
-            match executor.new_instance(wasm_bytes, compilation_options) {
+            match executor.new_instance(wasm_bytes, instance_config.clone()) {
                 Ok(instance) => {
                     return Ok(instance);
                 }
@@ -50,7 +50,7 @@ impl Executor for CompositeExecutor {
     fn new_instance_from_cache(
         &self,
         _cache_bytes: &[u8],
-        _compilation_options: &CompilationOptions,
+        _instance_config: Arc<InstanceConfig>,
     ) -> Result<Box<dyn Instance>, ExecutorError> {
         panic!("DebugSCExecutor new_instance_from_cache not supported")
     }

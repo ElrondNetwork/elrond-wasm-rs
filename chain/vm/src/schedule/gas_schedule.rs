@@ -1,6 +1,6 @@
-use std::mem::MaybeUninit;
+use std::{mem::MaybeUninit, ops::Deref};
 
-use multiversx_chain_vm_executor::OpcodeCost;
+use multiversx_chain_vm_executor::OperatorCostTable;
 use serde::{Deserialize, Serialize};
 
 use crate::schedule::gas_schedule_sections::ManagedMapAPICost;
@@ -35,11 +35,40 @@ pub struct GasSchedule {
     #[serde(rename = "ManagedMapAPICost")]
     pub managed_map_api_cost: ManagedMapAPICost,
     #[serde(rename = "WASMOpcodeCost")]
-    pub wasm_opcode_cost: OpcodeCost,
+    pub wasm_opcode_cost: WasmOpcodeCost,
     #[serde(rename = "MaxPerTransaction")]
     pub max_per_transaction: MaxPerTransaction,
     #[serde(rename = "DynamicStorageLoad")]
     pub dynamic_storage_load: DynamicStorageLoad,
+}
+
+/// The `WASMOpcodeCost` section of the gas schedule: the cost of each operator, and of each
+/// declared local.
+///
+/// The executor takes the two apart — the operator costs as
+/// [`InstanceConfig::operator_cost_table`](multiversx_chain_vm_executor::InstanceConfig::operator_cost_table),
+/// the local cost as
+/// [`InstanceConfig::local_allocate_cost`](multiversx_chain_vm_executor::InstanceConfig::local_allocate_cost)
+/// — while the gas schedule keeps them in one section, as the Go VM's does.
+///
+/// Derefs to the operator costs, so `wasm_opcode_cost.opcode_nop` reads as before.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(default)]
+pub struct WasmOpcodeCost {
+    #[serde(flatten)]
+    pub operator_cost_table: OperatorCostTable,
+
+    /// The cost of each declared local, beyond the unmetered ones.
+    #[serde(rename = "LocalAllocate")]
+    pub local_allocate: u32,
+}
+
+impl Deref for WasmOpcodeCost {
+    type Target = OperatorCostTable;
+
+    fn deref(&self) -> &Self::Target {
+        &self.operator_cost_table
+    }
 }
 
 impl GasSchedule {

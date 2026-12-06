@@ -4,7 +4,9 @@ use multiversx_chain_vm::host::{
     context::{TxContextRef, TxFunctionName, TxPanic},
     runtime::RuntimeInstanceCall,
 };
-use multiversx_chain_vm_executor::{ExecutorError, Instance, InstanceCallResult};
+use multiversx_chain_vm_executor::{
+    CallOptions, ExecutorError, Instance, InstanceCallResult, InstanceStopHandle,
+};
 use multiversx_sc::chain_core::types::ReturnCode;
 
 use super::{
@@ -56,7 +58,7 @@ impl ContractDebugInstance {
 
         let _ = instance_call
             .instance
-            .call(FUNC_CONTEXT_PUSH, DEBUG_GAS_LIMIT);
+            .call(FUNC_CONTEXT_PUSH, &CallOptions::new(DEBUG_GAS_LIMIT));
 
         let result = catch_tx_panic(panic_message_flag, || {
             f();
@@ -71,7 +73,7 @@ impl ContractDebugInstance {
 
         let _ = instance_call
             .instance
-            .call(FUNC_CONTEXT_POP, DEBUG_GAS_LIMIT);
+            .call(FUNC_CONTEXT_POP, &CallOptions::new(DEBUG_GAS_LIMIT));
     }
 
     fn call_endpoint(&self, func_name: &str) {
@@ -102,7 +104,7 @@ impl ContractDebugInstance {
 }
 
 impl Instance for ContractDebugInstance {
-    fn call(&mut self, func_name: &str, _points_limit: u64) -> InstanceCallResult {
+    fn call(&mut self, func_name: &str, _options: &CallOptions) -> InstanceCallResult {
         match func_name {
             FUNC_CONTEXT_PUSH => {
                 ContractDebugStack::static_push(self.clone());
@@ -139,11 +141,29 @@ impl Instance for ContractDebugInstance {
         Ok(0)
     }
 
-    fn reset(&self) -> Result<(), ExecutorError> {
+    /// Debug contracts are not metered, so there is no counter to set.
+    fn set_points_used(&mut self, _points: u64) -> Result<(), ExecutorError> {
+        Ok(())
+    }
+
+    fn stop_handle(&self) -> Box<dyn InstanceStopHandle> {
+        Box::new(ContractDebugStopHandle)
+    }
+
+    fn reset(&mut self) -> Result<(), ExecutorError> {
         panic!("ContractDebugInstance reset not supported")
     }
 
     fn cache(&self) -> Result<Vec<u8>, ExecutorError> {
         panic!("ContractDebugInstance cache not supported")
     }
+}
+
+/// Debug contracts run as native Rust, with nothing to interrupt them at: a stop request is
+/// a no-op, which the [`InstanceStopHandle`] contract allows.
+#[derive(Debug)]
+struct ContractDebugStopHandle;
+
+impl InstanceStopHandle for ContractDebugStopHandle {
+    fn request_stop(&self) {}
 }
