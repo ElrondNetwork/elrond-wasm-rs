@@ -1,6 +1,6 @@
 [package]
 name = "multiversx-sc-modules"
-version = "0.66.2"
+version = "0.66.3"
 edition = "2024"
 
 authors = ["MultiversX <contact@multiversx.com>"]
@@ -17,5 +17,4 @@ categories = ["no-std", "wasm", "cryptography::cryptocurrencies"]
 alloc = ["multiversx-sc/alloc"]
 
 [dependencies.multiversx-sc]
-version = "0.66.2"
-path = "../../framework/base"
+workspace = true

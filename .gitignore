@@ -44,7 +44,8 @@ tools/coverage
 my-vm-tests.sh
 quick.sh
 .DS_Store
-.claude
+.claude/*
+!.claude/commands/
 
 # Zip output with example wasm binaries
 examples-wasm.zip
@@ -60,3 +61,6 @@ tags
 
 # Python scripts
 **/__pycache__/**
+
+# Graphify graph
+graphify-out/
