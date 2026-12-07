@@ -6,7 +6,7 @@ use crate::{
     host::runtime::RuntimeRef,
     types::{Address, CodeMetadata},
 };
-use multiversx_chain_vm_executor::FailingExecutor;
+use multiversx_chain_vm_executor::NoExecutor;
 use num_bigint::BigUint;
 use num_traits::Zero;
 use std::{
@@ -46,7 +46,7 @@ impl TxContext {
     /// A context for running contract code directly, as plain Rust, outside any transaction:
     /// one contract account, an empty blockchain, and a placeholder transaction.
     ///
-    /// It runs no wasm, so its executor is a [`FailingExecutor`]: asked for an instance, it
+    /// It runs no wasm, so its executor is a [`NoExecutor`]: asked for an instance, it
     /// fails with `InstanceCreationError::NoExecutor`.
     pub fn dummy() -> Self {
         let tx_cache = TxCache::new(Arc::new(BlockchainState::default()));
@@ -74,7 +74,7 @@ impl TxContext {
         let b_rng = Mutex::new(BlockchainRng::new(&tx_input, &tx_cache));
         let vm_ref = VMConfigRef::new();
         TxContext {
-            runtime_ref: RuntimeRef::new(vm_ref, Box::new(FailingExecutor)),
+            runtime_ref: RuntimeRef::new(vm_ref, Box::new(NoExecutor)),
             tx_input_box: Box::new(tx_input),
             tx_cache: Arc::new(tx_cache),
             managed_types: Mutex::new(ManagedTypeContainer::new()),
