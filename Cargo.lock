@@ -3620,6 +3620,7 @@ dependencies = [
 [[package]]
 name = "multiversx-chain-vm-executor"
 version = "0.5.2"
+source = "git+https://github.com/multiversx/mx-vm-executor-rs?rev=44fcb1c752fcf60dc5823f245634db746b237e55#44fcb1c752fcf60dc5823f245634db746b237e55"
 dependencies = [
  "serde",
 ]
@@ -3627,6 +3628,7 @@ dependencies = [
 [[package]]
 name = "multiversx-chain-vm-executor-wasmer"
 version = "0.5.2"
+source = "git+https://github.com/multiversx/mx-vm-executor-rs?rev=44fcb1c752fcf60dc5823f245634db746b237e55#44fcb1c752fcf60dc5823f245634db746b237e55"
 dependencies = [
  "leb128fmt",
  "log",
@@ -3647,6 +3649,7 @@ dependencies = [
 [[package]]
 name = "multiversx-chain-vm-executor-wasmer-experimental"
 version = "0.5.2"
+source = "git+https://github.com/multiversx/mx-vm-executor-rs?rev=44fcb1c752fcf60dc5823f245634db746b237e55#44fcb1c752fcf60dc5823f245634db746b237e55"
 dependencies = [
  "log",
  "loupe",

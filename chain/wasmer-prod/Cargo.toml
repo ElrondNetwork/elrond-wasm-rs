@@ -24,13 +24,13 @@ path = "../vm"
 [dependencies.multiversx-chain-vm-executor]
 version = "0.5"
 git = "https://github.com/multiversx/mx-vm-executor-rs"
-rev = "d5b894dff044074453c2e1dc9261c35b39a638ab"
+rev = "44fcb1c752fcf60dc5823f245634db746b237e55"
 
 [dependencies.multiversx-chain-vm-executor-wasmer]
 version = "=0.5.2"
 default-features = false
 git = "https://github.com/multiversx/mx-vm-executor-rs"
-rev = "d5b894dff044074453c2e1dc9261c35b39a638ab"
+rev = "44fcb1c752fcf60dc5823f245634db746b237e55"
 
 # [workspace]
 # members = ["."]
