@@ -1,7 +1,10 @@
 use super::*;
 
 use multiversx_chain_vm::host::runtime::RuntimeWeakRef;
-use multiversx_chain_vm_executor::{Executor, ExecutorError, Instance, InstanceConfig};
+use multiversx_chain_vm_executor::{
+    Executor, ForeignMessage, Instance, InstanceConfig, InstanceCreationError,
+    InstanceFromCacheError,
+};
 use std::{fmt, sync::Arc};
 
 pub struct ContractDebugExecutor {
@@ -38,13 +41,13 @@ impl Executor for ContractDebugExecutor {
         &self,
         wasm_bytes: &[u8],
         _instance_config: Arc<InstanceConfig>,
-    ) -> Result<Box<dyn Instance>, ExecutorError> {
+    ) -> Result<Box<dyn Instance>, InstanceCreationError> {
         if let Some(contract_container) = self.contract_map_ref.lock().get_contract(wasm_bytes) {
             Ok(self.new_contract_container_instance(contract_container))
         } else {
-            Err(Box::new(ContractDebugExecutorNotRegisteredError::new(
-                wasm_bytes,
-            )))
+            Err(InstanceCreationError::ContractNotAvailable(
+                ForeignMessage::new(ContractDebugExecutorNotRegisteredError::new(wasm_bytes)),
+            ))
         }
     }
 
@@ -52,7 +55,7 @@ impl Executor for ContractDebugExecutor {
         &self,
         _cache_bytes: &[u8],
         _instance_config: Arc<InstanceConfig>,
-    ) -> Result<Box<dyn Instance>, ExecutorError> {
+    ) -> Result<Box<dyn Instance>, InstanceFromCacheError> {
         panic!("DebugSCExecutor new_instance_from_cache not supported")
     }
 }

@@ -1,5 +1,5 @@
 use multiversx_chain_vm_executor::{
-    BreakpointValue, ExecutorError, InstanceState, MemLength, MemPtr, VMHooksEarlyExit,
+    BreakpointValue, InstanceRuntimeError, InstanceState, MemLength, MemPtr, VMHooksEarlyExit,
 };
 
 #[derive(Clone, Debug)]
@@ -48,23 +48,27 @@ impl ContractDebugInstanceState {
 }
 
 impl InstanceState for ContractDebugInstanceState {
-    fn get_points_used(&mut self) -> Result<u64, ExecutorError> {
+    fn get_points_used(&mut self) -> Result<u64, InstanceRuntimeError> {
         Ok(0)
     }
 
-    fn set_points_used(&mut self, _points: u64) -> Result<(), ExecutorError> {
+    fn set_points_used(&mut self, _points: u64) -> Result<(), InstanceRuntimeError> {
         Ok(())
     }
 
-    fn memory_length(&self) -> Result<u64, ExecutorError> {
+    fn memory_length(&self) -> Result<u64, InstanceRuntimeError> {
         panic!("ContractDebugInstanceState memory_length not yet supported")
     }
 
-    fn memory_grow(&mut self, _by_num_pages: u32) -> Result<u32, ExecutorError> {
+    fn memory_grow(&mut self, _by_num_pages: u32) -> Result<u32, InstanceRuntimeError> {
         panic!("ContractDebugInstanceState memory_grow not yet supported")
     }
 
-    fn memory_load_to_slice(&self, mem_ptr: MemPtr, dest: &mut [u8]) -> Result<(), ExecutorError> {
+    fn memory_load_to_slice(
+        &self,
+        mem_ptr: MemPtr,
+        dest: &mut [u8],
+    ) -> Result<(), InstanceRuntimeError> {
         let data = unsafe { Self::main_memory_load(mem_ptr, dest.len() as MemLength) };
         dest.copy_from_slice(data);
         Ok(())
@@ -74,12 +78,12 @@ impl InstanceState for ContractDebugInstanceState {
         &self,
         mem_ptr: MemPtr,
         mem_length: MemLength,
-    ) -> Result<Vec<u8>, ExecutorError> {
+    ) -> Result<Vec<u8>, InstanceRuntimeError> {
         let data = unsafe { Self::main_memory_load(mem_ptr, mem_length) };
         Ok(data.to_vec())
     }
 
-    fn memory_store(&self, mem_ptr: MemPtr, data: &[u8]) -> Result<(), ExecutorError> {
+    fn memory_store(&self, mem_ptr: MemPtr, data: &[u8]) -> Result<(), InstanceRuntimeError> {
         unsafe {
             Self::main_memory_store(mem_ptr, data);
         }

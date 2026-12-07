@@ -5,7 +5,8 @@ use multiversx_chain_vm::host::{
     runtime::RuntimeInstanceCall,
 };
 use multiversx_chain_vm_executor::{
-    CallOptions, ExecutorError, Instance, InstanceCallResult, InstanceStopHandle,
+    CallOptions, Instance, InstanceCacheError, InstanceCallResult, InstanceResetError,
+    InstanceRuntimeError, InstanceStopHandle,
 };
 use multiversx_sc::chain_core::types::ReturnCode;
 
@@ -137,12 +138,12 @@ impl Instance for ContractDebugInstance {
         panic!("ContractDebugInstance get_imported_function_names not yet supported")
     }
 
-    fn get_points_used(&mut self) -> Result<u64, ExecutorError> {
+    fn get_points_used(&mut self) -> Result<u64, InstanceRuntimeError> {
         Ok(0)
     }
 
     /// Debug contracts are not metered, so there is no counter to set.
-    fn set_points_used(&mut self, _points: u64) -> Result<(), ExecutorError> {
+    fn set_points_used(&mut self, _points: u64) -> Result<(), InstanceRuntimeError> {
         Ok(())
     }
 
@@ -150,11 +151,11 @@ impl Instance for ContractDebugInstance {
         Box::new(ContractDebugStopHandle)
     }
 
-    fn reset(&mut self) -> Result<(), ExecutorError> {
+    fn reset(&mut self) -> Result<(), InstanceResetError> {
         panic!("ContractDebugInstance reset not supported")
     }
 
-    fn cache(&self) -> Result<Vec<u8>, ExecutorError> {
+    fn cache(&self) -> Result<Vec<u8>, InstanceCacheError> {
         panic!("ContractDebugInstance cache not supported")
     }
 }

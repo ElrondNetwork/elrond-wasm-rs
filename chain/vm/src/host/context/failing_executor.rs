@@ -14,7 +14,7 @@ impl Executor for FailingExecutor {
         _instance_config: std::sync::Arc<multiversx_chain_vm_executor::InstanceConfig>,
     ) -> Result<
         Box<dyn multiversx_chain_vm_executor::Instance>,
-        multiversx_chain_vm_executor::ExecutorError,
+        multiversx_chain_vm_executor::InstanceCreationError,
     > {
         panic!("called FailingExecutor")
     }
@@ -25,7 +25,7 @@ impl Executor for FailingExecutor {
         _instance_config: std::sync::Arc<multiversx_chain_vm_executor::InstanceConfig>,
     ) -> Result<
         Box<dyn multiversx_chain_vm_executor::Instance>,
-        multiversx_chain_vm_executor::ExecutorError,
+        multiversx_chain_vm_executor::InstanceFromCacheError,
     > {
         panic!("called FailingExecutor")
     }

@@ -3633,7 +3633,6 @@ dependencies = [
  "loupe",
  "multiversx-chain-vm-executor",
  "rc-new-cyclic-fallible",
- "thiserror 2.0.18",
  "unicode-width",
  "wasm-encoder 0.261.0",
  "wasmer 2.2.1",
@@ -3653,7 +3652,6 @@ dependencies = [
  "loupe",
  "multiversx-chain-vm-executor",
  "rc-new-cyclic-fallible",
- "thiserror 2.0.18",
  "wasmer 7.5.0",
  "wasmer-types 7.5.0",
 ]
@@ -3827,7 +3825,6 @@ dependencies = [
  "pathdiff",
  "serde",
  "serde_json",
- "simple-error",
  "static_assertions",
  "unwrap-infallible",
 ]
@@ -5870,12 +5867,6 @@ name = "simdutf8"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e3a9fe34e3e7a50316060351f37187a3f546bce95496156754b601a5fa71b76e"
-
-[[package]]
-name = "simple-error"
-version = "0.3.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "69da7c8ef9e55986dcaa55dd095bbf7d321e80cc91644f25ce26a83dbe9e7f14"
 
 [[package]]
 name = "single-value-repeat"
