@@ -1,7 +1,6 @@
 #![allow(clippy::type_complexity)]
 
 mod blockchain_update;
-mod failing_executor;
 mod managed_type_container;
 mod tx_async_call_data;
 mod tx_async_promise;
@@ -22,7 +21,6 @@ mod tx_result_calls;
 mod tx_result_gas_used;
 
 pub use blockchain_update::BlockchainUpdate;
-pub use failing_executor::FailingExecutor;
 pub use managed_type_container::*;
 pub use tx_async_call_data::*;
 pub use tx_async_promise::*;
