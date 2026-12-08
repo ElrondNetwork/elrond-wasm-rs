@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        toolchain: ["1.99", "1.88"]
+        toolchain: ["1.100", "1.88"]
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -36,7 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        toolchain: ["1.99", "1.88"]
+        toolchain: ["1.100", "1.88"]
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
