@@ -65,11 +65,15 @@ impl ExecutorConfig {
     /// - compiled tests (if feature `compiled-sc-tests` is active),
     /// - otherwise:
     ///     - first try the debugger,
-    ///     - then finally the experimental Wasmer.
+    ///     - then finally the experimental Wasmer, if feature `wasmer-experimental` is active.
     ///
     /// This means contracts will be tested natively in the wasm tests.
     pub fn full_suite() -> Self {
-        Self::compiled_tests_or(Self::Debugger.then(Self::Experimental))
+        if cfg!(feature = "wasmer-experimental") {
+            Self::compiled_tests_or(Self::Debugger.then(Self::Experimental))
+        } else {
+            Self::compiled_tests_or(Self::Debugger)
+        }
     }
 
     fn from_list(mut list: Vec<ExecutorConfig>) -> Self {
