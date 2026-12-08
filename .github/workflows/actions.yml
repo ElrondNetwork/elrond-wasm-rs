@@ -20,10 +20,10 @@ jobs:
       runs-on: ubuntu-latest
 
   rust-tests-max:
-    name: Rust Tests (rustc 1.96)
+    name: Rust Tests (rustc 1.100)
     uses: multiversx/mx-sc-actions/.github/workflows/rust-tests.yml@v6.0.1
     with:
-      rust-toolchain: 1.96
+      rust-toolchain: "1.100"
       runs-on: ubuntu-latest
 
   framework-feature-tests:
@@ -53,7 +53,7 @@ jobs:
     name: Setup Environment
     uses: multiversx/mx-sc-actions/.github/workflows/setup.yml@v6.0.1
     with:
-      rust-toolchain: 1.96
+      rust-toolchain: "1.100"
       runs-on: ubuntu-latest
       rust-target: wasm32v1-none
       path-to-sc-meta: framework/meta
@@ -65,7 +65,7 @@ jobs:
     needs: setup
     uses: multiversx/mx-sc-actions/.github/workflows/build-contracts.yml@v6.0.1
     with:
-      rust-toolchain: 1.96
+      rust-toolchain: "1.100"
       runs-on: ubuntu-latest
       rust-target: wasm32v1-none
 
@@ -74,7 +74,7 @@ jobs:
     needs: build-contracts
     uses: multiversx/mx-sc-actions/.github/workflows/wasm-tests.yml@v6.0.1
     with:
-      rust-toolchain: 1.96
+      rust-toolchain: "1.100"
       runs-on: ubuntu-latest
 
   generate-report:
@@ -82,7 +82,7 @@ jobs:
     needs: build-contracts
     uses: multiversx/mx-sc-actions/.github/workflows/report.yml@v6.0.1
     with:
-      rust-toolchain: 1.96
+      rust-toolchain: "1.100"
       runs-on: ubuntu-latest
 
   test-coverage:
@@ -91,7 +91,7 @@ jobs:
     needs: setup
     uses: multiversx/mx-sc-actions/.github/workflows/coverage.yml@v6.0.1
     with:
-      rust-toolchain: 1.96
+      rust-toolchain: "1.100"
       runs-on: ubuntu-latest
       coverage-args: "--ignore-filename-regex='meta/src' --ignore-filename-regex='wasm-adapter' --ignore-filename-regex='benchmarks/' --ignore-filename-regex='tests/' --output ./coverage.md"
 
@@ -100,7 +100,7 @@ jobs:
     needs: setup
     uses: multiversx/mx-sc-actions/.github/workflows/proxy-compare.yml@v6.0.1
     with:
-      rust-toolchain: 1.96
+      rust-toolchain: "1.100"
       runs-on: ubuntu-latest
 
   clippy-check:
@@ -110,7 +110,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
-          toolchain: 1.96
+          toolchain: "1.100"
           components: clippy
       - uses: giraffate/clippy-action@v1
         env:
