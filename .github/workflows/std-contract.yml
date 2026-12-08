@@ -1,0 +1,48 @@
+name: Rust 1.86 CI
+
+# Rust 1.86 is the last version whose standard library, built for wasm, uses no bulk memory
+# operations (`memory.copy`, `memory.fill`), which the VM does not allow. Contracts that use std
+# (`std = true` in sc-config.toml) are built with it, so this is the only toolchain that has to
+# keep working with them. The broad test suite runs on recent toolchains (actions.yml), which also
+# runs the scenario crate's tests on 1.86.
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+permissions:
+  checks: write
+  pull-requests: write
+
+jobs:
+  std_contract:
+    name: std-contract (Rust 1.86)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Install rust
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: "1.86"
+          target: wasm32-unknown-unknown
+
+      # sc-config.toml pins the contract to `rustc-version = "1.86"`, target wasm32-unknown-unknown
+      - name: Build std-contract
+        run: |
+          cd contracts/feature-tests/std-contract/meta
+          cargo +1.86 run -- build
+
+      # TODO: replace with builtin check by sc-meta, based on the same config as the executor
+      - name: Check the build has no bulk memory operations
+        run: |
+          MXSC=contracts/feature-tests/std-contract/output/std-contract.mxsc.json
+          jq -e '.buildInfo.rustc.version == "1.86.0"' "$MXSC"
+          # bulk memory operations are not on the opcode whitelist: they show up as forbidden
+          jq -e '(.report.forbiddenOpcodes // {}) == {}' "$MXSC"
+
+      - name: Run std-contract tests
+        run: cargo +1.86 test -p std-contract
