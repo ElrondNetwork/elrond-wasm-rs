@@ -19,7 +19,7 @@ jobs:
       - name: Install rust
         uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
-          toolchain: 1.99
+          toolchain: "1.100"
           target: wasm32v1-none
 
       - name: Install libudev (required by hidapi/ledger feature)
