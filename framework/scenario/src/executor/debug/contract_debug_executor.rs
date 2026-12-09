@@ -1,8 +1,11 @@
 use super::*;
 
 use multiversx_chain_vm::host::runtime::RuntimeWeakRef;
-use multiversx_chain_vm_executor::{CompilationOptions, Executor, ExecutorError, Instance};
-use std::fmt;
+use multiversx_chain_vm_executor::{
+    Executor, ForeignMessage, Instance, InstanceConfig, InstanceCreationError,
+    InstanceFromCacheError,
+};
+use std::{fmt, sync::Arc};
 
 pub struct ContractDebugExecutor {
     runtime_ref: RuntimeWeakRef,
@@ -37,22 +40,22 @@ impl Executor for ContractDebugExecutor {
     fn new_instance(
         &self,
         wasm_bytes: &[u8],
-        _compilation_options: &CompilationOptions,
-    ) -> Result<Box<dyn Instance>, ExecutorError> {
+        _instance_config: Arc<InstanceConfig>,
+    ) -> Result<Box<dyn Instance>, InstanceCreationError> {
         if let Some(contract_container) = self.contract_map_ref.lock().get_contract(wasm_bytes) {
             Ok(self.new_contract_container_instance(contract_container))
         } else {
-            Err(Box::new(ContractDebugExecutorNotRegisteredError::new(
-                wasm_bytes,
-            )))
+            Err(InstanceCreationError::ContractNotAvailable(
+                ForeignMessage::new(ContractDebugExecutorNotRegisteredError::new(wasm_bytes)),
+            ))
         }
     }
 
     fn new_instance_from_cache(
         &self,
         _cache_bytes: &[u8],
-        _compilation_options: &CompilationOptions,
-    ) -> Result<Box<dyn Instance>, ExecutorError> {
+        _instance_config: Arc<InstanceConfig>,
+    ) -> Result<Box<dyn Instance>, InstanceFromCacheError> {
         panic!("DebugSCExecutor new_instance_from_cache not supported")
     }
 }

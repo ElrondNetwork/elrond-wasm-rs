@@ -1,4 +1,5 @@
 use multiversx_chain_vm::{blockchain::state::BlockchainState, schedule::GasScheduleVersion};
+use multiversx_chain_vm_executor::OpcodeVersion;
 
 use crate::{
     scenario::{
@@ -55,9 +56,18 @@ impl ScenarioWorld {
         self
     }
 
+    /// Sets the gas schedule to be used by the VM.
     pub fn gas_schedule(mut self, gas_schedule: GasScheduleVersion) -> Self {
         let vm = &mut self.get_mut_debugger_backend().vm_runner.blockchain_mock.vm;
         vm.change_gas_schedule(gas_schedule.load_gas_schedule());
+        self
+    }
+
+    /// Sets the opcode version to be used by the VM. V2 is planned to be released some time after supernova.
+    pub fn opcode_version(mut self, opcode_version: OpcodeVersion) -> Self {
+        let vm: &mut multiversx_chain_vm::blockchain::VMConfigRef =
+            &mut self.get_mut_debugger_backend().vm_runner.blockchain_mock.vm;
+        vm.change_opcode_version(opcode_version);
         self
     }
 

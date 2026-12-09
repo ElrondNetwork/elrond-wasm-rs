@@ -9,7 +9,7 @@ use std::{
     sync::{Arc, RwLock, Weak},
 };
 
-use multiversx_chain_vm_executor::{CompilationOptions, Executor};
+use multiversx_chain_vm_executor::Executor;
 
 use crate::{
     blockchain::VMConfigRef,
@@ -49,6 +49,38 @@ impl Runtime {
     fn set_executor_context(&self, value: Option<TxContextRef>) {
         let mut cell_ref = self.context_cell.write().unwrap();
         *cell_ref = value;
+    }
+
+    /// Makes `tx_context_ref` the current execution until the returned guard is dropped.
+    fn enter_executor_context(&self, tx_context_ref: TxContextRef) -> ExecutorContextGuard<'_> {
+        let previous = self.context_cell.write().unwrap().replace(tx_context_ref);
+
+        ExecutorContextGuard {
+            runtime: self,
+            previous,
+        }
+    }
+}
+
+/// Keeps one execution current, and puts back whatever was current before.
+///
+/// The executor resolves the current execution when a VM hook is called, not when the
+/// instance was created, so the context has to stay armed for the whole call rather than just
+/// for instantiation. That makes saving the previous value load-bearing: a contract calling
+/// another contract re-enters `execute`, and the nested call must not leave its caller
+/// without a context when it finishes. Restoring on `Drop` also means a panic inside a
+/// contract cannot strand the slot.
+///
+/// The saved values form a stack, held on the Rust call stack — one frame per nesting level,
+/// which is exactly the nesting the VM already has.
+struct ExecutorContextGuard<'a> {
+    runtime: &'a Runtime,
+    previous: Option<TxContextRef>,
+}
+
+impl Drop for ExecutorContextGuard<'_> {
+    fn drop(&mut self) {
+        self.runtime.set_executor_context(self.previous.take());
     }
 }
 
@@ -114,21 +146,14 @@ impl RuntimeRef {
 
         let tx_context_ref = TxContextRef::new(Arc::new(tx_context));
 
-        self.set_executor_context(Some(tx_context_ref.clone()));
+        let context_guard = self.enter_executor_context(tx_context_ref.clone());
 
-        let compilation_options = CompilationOptions {
-            unmetered_locals: 0,
-            max_memory_grow: 0,
-            max_memory_grow_delta: 0,
-            opcode_trace: false,
-        };
+        let instance_config = Arc::new(self.vm_ref.get_instance_config());
 
         let mut instance = self
             .executor
-            .new_instance(contract_code.as_slice(), &compilation_options)
+            .new_instance(contract_code.as_slice(), instance_config)
             .expect("error instantiating executor instance");
-
-        self.set_executor_context(None);
 
         call_lambda.call(RuntimeInstanceCall {
             instance: &mut *instance,
@@ -138,6 +163,7 @@ impl RuntimeRef {
         });
 
         std::mem::drop(instance);
+        std::mem::drop(context_guard);
 
         Arc::into_inner(tx_context_ref.0)
             .expect("cannot extract final TxContext from stack because of lingering references")

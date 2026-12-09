@@ -1,0 +1,29 @@
+use multiversx_chain_vm_executor::{ExecutorRuntime, InstanceState, VMHooks};
+
+use crate::host::{
+    runtime::RuntimeWeakRef,
+    vm_hooks::{TxVMHooksContext, VMHooksDispatcher},
+};
+
+/// The VM behind every executor it creates, whichever backend that is.
+///
+/// One implementation serves Wasmer 2.2 and Wasmer 6 alike, which is the point: the backends
+/// differ in how they call hooks, not in what the host has to provide.
+impl ExecutorRuntime for RuntimeWeakRef {
+    fn with_vm_hooks(
+        &self,
+        instance_state: &mut dyn InstanceState,
+        f: &mut dyn FnMut(&mut dyn VMHooks),
+    ) {
+        // Resolved here, per hook call, rather than captured when the instance was created.
+        // The runtime keeps the current execution armed for the whole call, so this is the
+        // transaction the contract is actually running in — which is what would make an
+        // instance safe to reuse across transactions.
+        let runtime = self.upgrade();
+        let tx_context_ref = runtime.get_executor_context();
+
+        let vh_context = TxVMHooksContext::new(tx_context_ref, instance_state);
+        let mut dispatcher = VMHooksDispatcher::new(vh_context);
+        f(&mut dispatcher);
+    }
+}

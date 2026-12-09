@@ -36,7 +36,8 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        toolchain: ["1.100", "1.88"]
+        # Wasmer 7 requires Rust 1.96
+        toolchain: ["1.100", "1.96"]
     steps:
       - name: Checkout code
         uses: actions/checkout@v5

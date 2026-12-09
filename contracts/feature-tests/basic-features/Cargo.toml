@@ -14,14 +14,14 @@ small-int-bug = ["multiversx-sc/small-int-bug"]
 [dependencies.multiversx-sc]
 workspace = true
 
-# BLS doesn't currently work on Windows
+# Neither BLS nor Wasmer 7 (`wasmer-experimental`, whose Singlepass compiler does not build on
+# Windows) is used on Windows, where the tests run on the debugger only.
 [target.'cfg(not(target_os = "windows"))'.dev-dependencies.multiversx-sc-scenario]
 workspace = true
 features = ["wasmer-experimental", "bls"]
 
 [target.'cfg(target_os = "windows")'.dev-dependencies.multiversx-sc-scenario]
 workspace = true
-features = ["wasmer-experimental"]
 
 [dependencies.multiversx-sc-modules]
 workspace = true

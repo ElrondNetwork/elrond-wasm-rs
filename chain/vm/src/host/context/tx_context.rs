@@ -6,6 +6,7 @@ use crate::{
     host::runtime::RuntimeRef,
     types::{Address, CodeMetadata},
 };
+use multiversx_chain_vm_executor::NoExecutor;
 use num_bigint::BigUint;
 use num_traits::Zero;
 use std::{
@@ -14,8 +15,8 @@ use std::{
 };
 
 use super::{
-    BackTransfers, BlockchainRng, BlockchainUpdate, FailingExecutor, ManagedTypeContainer, TxCache,
-    TxInput, TxResult,
+    BackTransfers, BlockchainRng, BlockchainUpdate, ManagedTypeContainer, TxCache, TxInput,
+    TxResult,
 };
 
 pub struct TxContext {
@@ -42,6 +43,11 @@ impl TxContext {
         }
     }
 
+    /// A context for running contract code directly, as plain Rust, outside any transaction:
+    /// one contract account, an empty blockchain, and a placeholder transaction.
+    ///
+    /// It runs no wasm, so its executor is a [`NoExecutor`]: asked for an instance, it
+    /// fails with `InstanceCreationError::NoExecutor`.
     pub fn dummy() -> Self {
         let tx_cache = TxCache::new(Arc::new(BlockchainState::default()));
         let contract_address = Address::from([b'c'; 32]);
@@ -68,7 +74,7 @@ impl TxContext {
         let b_rng = Mutex::new(BlockchainRng::new(&tx_input, &tx_cache));
         let vm_ref = VMConfigRef::new();
         TxContext {
-            runtime_ref: RuntimeRef::new(vm_ref, Box::new(FailingExecutor)),
+            runtime_ref: RuntimeRef::new(vm_ref, Box::new(NoExecutor)),
             tx_input_box: Box::new(tx_input),
             tx_cache: Arc::new(tx_cache),
             managed_types: Mutex::new(ManagedTypeContainer::new()),

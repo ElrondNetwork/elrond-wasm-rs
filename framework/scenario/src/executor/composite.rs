@@ -1,14 +1,14 @@
 use multiversx_chain_vm_executor::{
-    CompilationOptions, Executor, ExecutorError, Instance, MissingWasmError,
+    Executor, ForeignMessage, Instance, InstanceConfig, InstanceCreationError,
+    InstanceFromCacheError,
 };
-use simple_error::SimpleError;
-use std::fmt;
-
-use crate::executor::debug::ContractDebugExecutorNotRegisteredError;
+use std::{fmt, sync::Arc};
 
 /// An executor that delegates instance creation to several other executors.
 ///
-/// The executors are tried one after the other. If they return known whitelisted errors, we fall back to the next executor on the list.
+/// The executors are tried one after the other. When one does not have the contract
+/// ([`InstanceCreationError::ContractNotAvailable`]: a debug executor that does not know it, or
+/// a wasm executor given a `MISSING:` placeholder), the next one is tried.
 pub struct CompositeExecutor {
     executors: Vec<Box<dyn Executor + Send + Sync>>,
 }
@@ -29,39 +29,26 @@ impl Executor for CompositeExecutor {
     fn new_instance(
         &self,
         wasm_bytes: &[u8],
-        compilation_options: &CompilationOptions,
-    ) -> Result<Box<dyn Instance>, ExecutorError> {
+        instance_config: Arc<InstanceConfig>,
+    ) -> Result<Box<dyn Instance>, InstanceCreationError> {
         for executor in &self.executors {
-            match executor.new_instance(wasm_bytes, compilation_options) {
-                Ok(instance) => {
-                    return Ok(instance);
-                }
-                Err(err) => {
-                    if !is_recoverable_error(&err) {
-                        return Err(err);
-                    }
-                }
+            match executor.new_instance(wasm_bytes, instance_config.clone()) {
+                Ok(instance) => return Ok(instance),
+                Err(InstanceCreationError::ContractNotAvailable(_)) => {}
+                Err(err) => return Err(err),
             }
         }
 
-        Err(Box::new(SimpleError::new("contract not found")))
+        Err(InstanceCreationError::ContractNotAvailable(
+            ForeignMessage::new("contract not found"),
+        ))
     }
 
     fn new_instance_from_cache(
         &self,
         _cache_bytes: &[u8],
-        _compilation_options: &CompilationOptions,
-    ) -> Result<Box<dyn Instance>, ExecutorError> {
+        _instance_config: Arc<InstanceConfig>,
+    ) -> Result<Box<dyn Instance>, InstanceFromCacheError> {
         panic!("DebugSCExecutor new_instance_from_cache not supported")
     }
-}
-
-fn is_recoverable_error(err: &ExecutorError) -> bool {
-    if err.is::<ContractDebugExecutorNotRegisteredError>() {
-        return true;
-    }
-    if err.is::<MissingWasmError>() {
-        return true;
-    }
-    false
 }

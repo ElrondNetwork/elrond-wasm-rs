@@ -38,7 +38,6 @@ pathdiff = "0.2"
 itertools = "0.15"
 colored = "3.0"
 unwrap-infallible = "1.0"
-simple-error = "0.3"
 
 [dependencies.multiversx-sc]
 version = "=0.66.3"
@@ -54,7 +53,9 @@ version = "0.26.1"
 path = "../../sdk/scenario-format"
 
 [dependencies.multiversx-chain-vm-executor]
-version = "=0.5.2"
+version = "0.5"
+git = "https://github.com/multiversx/mx-vm-executor-rs"
+rev = "44fcb1c752fcf60dc5823f245634db746b237e55"
 
 [dependencies.multiversx-chain-vm]
 version = "=0.23.1"
