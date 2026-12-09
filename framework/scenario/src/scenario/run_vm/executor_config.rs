@@ -162,14 +162,16 @@ mod tests {
 
     #[test]
     fn executor_config_full_suite() {
+        let fallback = if cfg!(feature = "wasmer-experimental") {
+            ExecutorConfig::Composite(vec![ExecutorConfig::Debugger, ExecutorConfig::Experimental])
+        } else {
+            ExecutorConfig::Debugger
+        };
         assert_eq!(
             ExecutorConfig::full_suite(),
             ExecutorConfig::CompiledFeatureIfElse {
                 if_compiled: Box::new(ExecutorConfig::Experimental),
-                fallback: Box::new(ExecutorConfig::Composite(vec![
-                    ExecutorConfig::Debugger,
-                    ExecutorConfig::Experimental,
-                ]))
+                fallback: Box::new(fallback),
             }
         );
     }
